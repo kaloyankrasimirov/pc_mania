@@ -1,10 +1,99 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Home | PC Build, Tuning & Benchmark Registry{% endblock %}
+
+{% block content %}
+<div class="py-4 mb-4 border-bottom">
+  <h1 class="display-6 fw-bold">PC Build, Tuning &amp; Benchmark Registry</h1>
+  <p class="lead text-muted">
+    Browse system builds, inspect hardware components, compare custom tuning profiles,
+    and review benchmark runs in one place.
+  </p>
+  <div class="d-flex gap-2">
+    <a href="#" class="btn btn-primary">Explore Builds</a>
+    <a href="#" class="btn btn-outline-secondary">Browse Components</a>
+  </div>
+</div>
+
+<section class="mb-5">
+  <h2 class="h4 mb-3">Registry Overview</h2>
+  <div class="row g-3">
+    <div class="col-md-6 col-lg-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h3 class="h6 card-title">Builds</h3>
+          <p class="fs-4 fw-bold mb-1">--</p>
+          <p class="card-text small text-muted">Complete rigs, hardware pairings, and system notes.</p>
+          <a href="#" class="card-link small">View Builds</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h3 class="h6 card-title">Components</h3>
+          <p class="fs-4 fw-bold mb-1">--</p>
+          <p class="card-text small text-muted">CPUs, GPUs, memory, storage, and part specs.</p>
+          <a href="#" class="card-link small">View Components</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h3 class="h6 card-title">Tuning Profiles</h3>
+          <p class="fs-4 fw-bold mb-1">--</p>
+          <p class="card-text small text-muted">Clock offsets, voltages, fan curves, and stability notes.</p>
+          <a href="#" class="card-link small">View Tuning</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h3 class="h6 card-title">Benchmarks</h3>
+          <p class="fs-4 fw-bold mb-1">--</p>
+          <p class="card-text small text-muted">Scores, frame metrics, and workload comparisons.</p>
+          <a href="#" class="card-link small">View Benchmarks</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="h4 mb-3">Latest Activity</h2>
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">Recent Builds</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="#">Sample Build #1</a>
+            <span class="badge text-bg-secondary">Placeholder</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="#">Sample Build #2</a>
+            <span class="badge text-bg-secondary">Placeholder</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">Recent Benchmarks</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="#">Sample Benchmark #1</a>
+            <span class="badge text-bg-secondary">Placeholder</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="#">Sample Benchmark #2</a>
+            <span class="badge text-bg-secondary">Placeholder</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

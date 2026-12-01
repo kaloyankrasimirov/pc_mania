@@ -1,10 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Page Not Found (404) — PC Registry{% endblock %}
+
+{% block content %}
+<section style="max-width: 600px; margin: 2rem auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2rem;">
+    <p style="color: var(--muted); margin: 0 0 0.25rem; font-size: 0.9rem;">Error 404</p>
+    <h1 style="margin: 0 0 0.75rem; font-size: 1.75rem;">Page not found</h1>
+    <p style="color: var(--muted); margin: 0 0 1.5rem;">
+        The build, benchmark, or page you requested could not be found. It may have been moved or removed.
+    </p>
+    <a href="/" class="btn btn-primary">Back to Home</a>
+</section>
+{% endblock %}

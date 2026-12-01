@@ -14,6 +14,10 @@ class Components(models.Model):
         PSU = 'Power supply', 'Power supply'
         CASE = 'Case', 'Case'
 
+    class Meta:
+        verbose_name = "Component"
+        verbose_name_plural = "Components"
+
 
     brand = models.CharField(
         max_length=50,

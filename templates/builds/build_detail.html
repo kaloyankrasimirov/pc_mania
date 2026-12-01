@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{{ build.title }} | Builds{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'builds:list' %}" class="text-decoration-none">&larr; Back to Builds</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+      <h1 class="h2 mb-0">{{ build.title }}</h1>
+      {% if not build.is_public %}
+        <span class="badge text-bg-secondary">Private</span>
+      {% endif %}
+    </div>
+
+    <p class="text-muted small mb-3">
+      Owner: <strong>{{ build.owner }}</strong> &middot;
+      Created: {{ build.created_at|date:"M d, Y H:i" }} &middot;
+      Updated: {{ build.updated_at|date:"M d, Y H:i" }}
+    </p>
+
+    {% if build.description %}
+      <p class="mb-0">{{ build.description|linebreaksbr }}</p>
+    {% else %}
+      <p class="text-muted fst-italic mb-0">No build description provided.</p>
+    {% endif %}
+  </div>
+</div>
+
+<section>
+  <h2 class="h4 mb-3">Components</h2>
+  {% if build.components.all %}
+    <ul class="list-group">
+      {% for comp in build.components.all %}
+        <li class="list-group-item">{{ comp }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted">No components attached to this build yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
