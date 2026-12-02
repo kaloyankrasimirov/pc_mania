@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load tuning_extras %}
+
+{% block title %}{{ tuning_profile.name }} | Tuning Profiles{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'tuning:list' %}" class="text-decoration-none">&larr; Back to Tuning Profiles</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+      <h1 class="h2 mb-0">{{ tuning_profile.name }}</h1>
+      <span class="badge text-bg-secondary">CPU +{{ tuning_profile.cpu_boost_mhz }} MHz</span>
+    </div>
+
+    <p class="text-muted small mb-3">
+      Build:
+      <a href="{% url 'builds:detail' tuning_profile.build.pk %}" class="text-decoration-none">
+        <strong>{{ tuning_profile.build.title }}</strong>
+      </a>
+      &middot; Author: <strong>{{ tuning_profile.author }}</strong>
+      &middot; {% tuning_summary tuning_profile.cpu_boost_mhz tuning_profile.gpu_core_mhz tuning_profile.gpu_mem_mhz %}
+    </p>
+
+    {% if tuning_profile.notes %}
+      <p class="mb-0">{{ tuning_profile.notes|linebreaksbr }}</p>
+    {% else %}
+      <p class="text-muted fst-italic mb-0">No tuning notes provided.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

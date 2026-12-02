@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'home' %}">&larr; Back to Home</a>
+</div>
+
+<h1>{{ request.user.username }}</h1>
+
+<p>
+  <strong>Email:</strong> {{ request.user.email|default:"Not set" }}<br>
+  <strong>Display / Bio:</strong> {{ profile.bio|default:"No bio yet." }}
+</p>
+
+<a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary">Edit Profile</a>
+
+<hr>
+
+<h2>My Builds ({{ builds.count }})</h2>
+{% if builds %}
+  <ul>
+    {% for build in builds %}
+      <li>
+        <a href="{% url 'builds:detail' build.pk %}"><strong>{{ build.title }}</strong></a>
+        {% if not build.is_public %} <span>(Private)</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No builds uploaded yet.</p>
+{% endif %}
+
+<h2>My Benchmarks ({{ benchmarks.count }})</h2>
+{% if benchmarks %}
+  <ul>
+    {% for bench in benchmarks %}
+      <li>
+        <a href="{% url 'benchmarks:detail' bench.pk %}"><strong>{{ bench }}</strong></a>
+        {% if bench.build %}
+          &mdash; <a href="{% url 'builds:detail' bench.build.pk %}">{{ bench.build.title }}</a>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No benchmarks uploaded yet.</p>
+{% endif %}
+{% endblock %}

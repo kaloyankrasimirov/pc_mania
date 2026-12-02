@@ -5,7 +5,7 @@ from django.views.generic import DetailView, ListView
 
 from .models import Build
 
-SORT_OPTIONS = {
+BUILD_SORT_OPTIONS = {
     "newest": "-created_at",
     "oldest": "created_at",
     "updated": "-updated_at",
@@ -34,7 +34,7 @@ class BuildListView(ListView):
             )
 
         sort_key = self.request.GET.get('sort', 'newest')
-        order_field = SORT_OPTIONS.get(sort_key, '-created_at')
+        order_field = BUILD_SORT_OPTIONS.get(sort_key, '-created_at')
         return queryset.order_by(order_field)
 
     def get_context_data(self, **kwargs):
