@@ -39,7 +39,8 @@ PROJECT_APPS = [
     'benchmarks',
     'builds',
     'components',
-    'tuning'
+    'tuning',
+    'common'
 
 ]
 

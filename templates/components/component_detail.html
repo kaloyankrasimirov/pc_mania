@@ -1,49 +1,31 @@
 {% extends "base.html" %}
 
-{% block title %}{{ component }} | Components{% endblock %}
+{% block title %}{{ component }}{% endblock %}
 
 {% block content %}
-<div class="mb-3">
-  <a href="{% url 'components:list' %}" class="text-decoration-none">&larr; Back to Components</a>
-</div>
+<div class="container my-4">
+  <h1 class="h2">{{ component }}</h1>
 
-<div class="card mb-4">
-  <div class="card-body">
-    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-      <h1 class="h2 mb-0">{{ component }}</h1>
-      <span class="badge text-bg-secondary">{{ component.get_category_display }}</span>
-    </div>
-
-    <p class="text-muted small mb-3">
-      Brand: <strong>{{ component.brand }}</strong> &middot;
-      Model: <strong>{{ component.model }}</strong> &middot;
-      TDP: <strong>{% if component.tdp_watts is not None %}{{ component.tdp_watts }}W{% else %}N/A{% endif %}</strong>
-      {% if component.created_by %}
-        &middot; Added by <strong>{{ component.created_by }}</strong>
-      {% endif %}
-    </p>
-
-    {% if component.spec_summary %}
-      <p class="mb-0">{{ component.spec_summary|linebreaksbr }}</p>
-    {% else %}
-      <p class="text-muted fst-italic mb-0">No specification summary provided.</p>
-    {% endif %}
+  <div class="card shadow-sm p-4 mt-3">
+    <p><strong>Category:</strong> {{ component.get_category_display }}</p>
+    <p><strong>Brand &amp; Model:</strong> {{ component.brand }} {{ component.model }}</p>
+    <p><strong>TDP:</strong> {% if component.tdp_watts is not None %}{{ component.tdp_watts }}W{% else %}N/A{% endif %}</p>
+    <p><strong>Added by:</strong> {{ component.created_by|default:"System" }}</p>
+    <p class="mb-0"><strong>Specs:</strong> {{ component.spec_summary|default:"No specification summary provided."|linebreaksbr }}</p>
   </div>
+
+  <div class="mt-4 d-flex gap-2">
+    {% if user.is_authenticated and user.is_staff or user.is_superuser %}
+      <a href="{% url 'components:update' component.pk %}" class="btn btn-warning">Edit</a>
+      <a href="{% url 'components:delete' component.pk %}" class="btn btn-danger">Delete</a>
+    {% endif %}
+    <a href="{% url 'components:list' %}" class="btn btn-primary">Back to Components</a>
+    {% if user.is_authenticated %}
+    <a href="#" class="btn btn-outline-success">Add to my build</a>
+  {% endif %}
+  </div>
+
 </div>
 
-<section>
-  <h2 class="h4 mb-3">Builds Using This Component</h2>
-  {% if related_builds %}
-    <ul class="list-group">
-      {% for b in related_builds %}
-        <li class="list-group-item d-flex justify-content-between align-items-center">
-          <a href="{% url 'builds:detail' b.pk %}" class="text-decoration-none">{{ b.title }}</a>
-          <span class="small text-muted">by {{ b.owner }}</span>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="text-muted">No visible builds reference this component yet.</p>
-  {% endif %}
-</section>
+
 {% endblock %}

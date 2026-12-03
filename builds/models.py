@@ -39,5 +39,5 @@ class Build(models.Model):
 
     def clean(self):
         super().clean()
-        if len(self.title.strip()) <= 3:
+        if len(self.title.strip()) < 3:
             raise ValidationError({"title": "Build title must be at least 3 characters."})

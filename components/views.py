@@ -1,7 +1,12 @@
 from django.db.models import Q
+from django.template.base import kwarg_re
+from django.urls import reverse_lazy
 from django.views.generic import DetailView, ListView
-
+from django.views.generic.edit import CreateView, UpdateView, DeleteView
+from django.contrib import messages
 from builds.models import Build
+from common.mixins import StaffOrOwnerMixin
+from components.forms import ComponentForm
 from components.models import Components
 
 COMPONENT_SORT_OPTIONS = {
@@ -14,6 +19,7 @@ COMPONENT_SORT_OPTIONS = {
 
 class ComponentListView(ListView):
     model = Components
+    context_object_name = "components"
     template_name = 'components/component_list.html'
 
     def get_queryset(self):
@@ -33,6 +39,7 @@ class ComponentListView(ListView):
 
         sort_key = self.request.GET.get('sort', 'brand')
         order_fields = COMPONENT_SORT_OPTIONS.get(sort_key, ('brand', 'model', 'pk'))
+        return queryset.order_by(*order_fields)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -64,3 +71,49 @@ class ComponentDetailView(DetailView):
             visible_builds = visible_builds.filter(is_public=True)
         context["related_builds"] = visible_builds.order_by("-created_at")
         return context
+
+
+class ComponentCreateView(StaffOrOwnerMixin, CreateView):
+    model = Components
+    form_class = ComponentForm
+    template_name = 'components/component_form.html'
+    success_url = reverse_lazy('components:list')
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        response = super().form_valid(form)
+        messages.success(self.request, f"Component '{self.object}' was added to the catalog.",)
+        return response
+
+class ComponentUpdateView(StaffOrOwnerMixin, UpdateView):
+    model = Components
+    form_class = ComponentForm
+    template_name = 'components/component_form.html'
+    success_url = reverse_lazy('components:list')
+
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['lock_identity'] = True
+        return kwargs
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, f"Component '{self.object} was updated")
+        return response
+
+
+class ComponentDeleteView(StaffOrOwnerMixin, DeleteView):
+    model = Components
+    template_name = "common/confirm_delete.html"
+    context_object_name = "component"
+    success_url = reverse_lazy("components:list")
+
+    def form_valid(self, form):
+        component_label = str(self.object)
+        response = super().form_valid(form)
+        messages.success(
+            self.request,
+            f'Component "{component_label}" was deleted.',
+        )
+        return response
