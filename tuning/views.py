@@ -1,7 +1,11 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
-from django.views.generic import DetailView, ListView
+from django.urls import reverse_lazy
+from django.views.generic import DetailView, ListView, CreateView, UpdateView, DeleteView
 
-from .models import TuningProfile
+from common.mixins import StaffOrOwnerMixin
+from tuning.forms import TuningProfileForm
+from tuning.models import TuningProfile
 
 TUNING_SORT_OPTIONS = {
     "newest": ("-pk",),
@@ -47,3 +51,33 @@ class TuningProfileDetailView(DetailView):
 
     def get_queryset(self):
         return TuningProfile.objects.select_related("build", "author")
+
+
+class TuningProfileCreateView(LoginRequiredMixin, CreateView):
+    model = TuningProfile
+    form_class = TuningProfileForm
+    template_name = "tuning/tuningprofile_form.html"
+    success_url = reverse_lazy("tuning:list")
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user
+        return super().form_valid(form)
+
+
+class TuningProfileUpdateView(StaffOrOwnerMixin, UpdateView):
+    model = TuningProfile
+    form_class = TuningProfileForm
+    template_name = "tuning/tuningprofile_form.html"
+    context_object_name = "tuning_profile"
+    allow_owner = True
+    owner_field = "author"
+    success_url = reverse_lazy("tuning:list")
+
+
+class TuningProfileDeleteView(StaffOrOwnerMixin, DeleteView):
+    model = TuningProfile
+    template_name = "common/confirm_delete.html"
+    context_object_name = "tuning_profile"
+    allow_owner = True
+    owner_field = "author"
+    success_url = reverse_lazy("tuning:list")

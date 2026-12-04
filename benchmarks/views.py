@@ -1,8 +1,11 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
-from django.views.generic import DetailView, ListView
+from django.urls import reverse_lazy
+from django.views.generic import DetailView, ListView, CreateView, UpdateView, DeleteView
 
+from benchmarks.forms import BenchmarkResultForm
 from benchmarks.models import BenchmarkResult, WorkloadTag
-
+from common.mixins import StaffOrOwnerMixin
 
 BENCHMARK_SORT_OPTIONS = {
     "newest": ("-created_at", "-pk"),
@@ -53,7 +56,6 @@ class BenchmarkListView(ListView):
         context["current_sort"] = self.request.GET.get("sort", "newest").strip()
         return context
 
-
 class BenchmarkDetailView(DetailView):
     model = BenchmarkResult
     template_name = 'benchmarks/benchmark_detail.html'
@@ -61,3 +63,32 @@ class BenchmarkDetailView(DetailView):
 
     def get_queryset(self):
         return BenchmarkResult.objects.select_related('build', 'author').prefetch_related('tags')
+
+class BenchmarkCreateView(LoginRequiredMixin, CreateView):
+    model = BenchmarkResult
+    form_class = BenchmarkResultForm
+    template_name = "benchmarks/benchmark_form.html"
+    success_url = reverse_lazy("benchmarks:list")
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user
+        return super().form_valid(form)
+
+
+class BenchmarkUpdateView(StaffOrOwnerMixin, UpdateView):
+    model = BenchmarkResult
+    form_class = BenchmarkResultForm
+    template_name = "benchmarks/benchmark_form.html"
+    context_object_name = "benchmark"
+    allow_owner = True
+    owner_field = "author"
+    success_url = reverse_lazy("benchmarks:list")
+
+
+class BenchmarkDeleteView(StaffOrOwnerMixin, DeleteView):
+    model = BenchmarkResult
+    template_name = "common/confirm_delete.html"
+    context_object_name = "benchmark"
+    allow_owner = True
+    owner_field = "author"
+    success_url = reverse_lazy("benchmarks:list")

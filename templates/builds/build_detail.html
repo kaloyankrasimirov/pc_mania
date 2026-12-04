@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "common/base.html" %}
 
 {% block title %}{{ build.title }} | Builds{% endblock %}
 
@@ -9,10 +9,19 @@
 
 <div class="card mb-4">
   <div class="card-body">
-    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-      <h1 class="h2 mb-0">{{ build.title }}</h1>
-      {% if not build.is_public %}
-        <span class="badge text-bg-secondary">Private</span>
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+      <div>
+        <h1 class="h2 mb-0">{{ build.title }}</h1>
+        {% if not build.is_public %}
+          <span class="badge text-bg-secondary mt-1">Private</span>
+        {% endif %}
+      </div>
+
+      {% if user.is_authenticated and user == build.owner or user.is_staff or user.is_superuser %}
+        <div class="d-flex gap-2 flex-shrink-0">
+          <a href="{% url 'builds:update' build.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <a href="{% url 'builds:delete' build.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+        </div>
       {% endif %}
     </div>
 

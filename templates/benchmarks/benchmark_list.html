@@ -1,110 +1,13 @@
-{#{% extends "base.html" %}#}
-{##}
-{#{% block title %}Benchmarks{% endblock %}#}
-{##}
-{#{% block content %}#}
-{#<div class="d-flex justify-content-between align-items-center mb-4">#}
-{#  <h1 class="h2 mb-0">Benchmarks</h1>#}
-{#</div>#}
-{##}
-{#<form method="get" class="row g-2 mb-4">#}
-{#  <div class="col-md-4">#}
-{#    <input#}
-{#      type="text"#}
-{#      name="q"#}
-{#      value="{{ current_q }}"#}
-{#      class="form-control"#}
-{#      placeholder="Search title, build, or notes..."#}
-{#    >#}
-{#  </div>#}
-{##}
-{#  <div class="col-md-2">#}
-{#    <select name="resolution" class="form-select">#}
-{#      <option value="">All Resolutions</option>#}
-{#      {% for value, label in resolutions %}#}
-{#        <option value="{{ value }}"{% if current_resolution == value %} selected{% endif %}>#}
-{#          {{ label }}#}
-{#        </option>#}
-{#      {% endfor %}#}
-{#    </select>#}
-{#  </div>#}
-{##}
-{#  <div class="col-md-3">#}
-{#    <select name="tag" class="form-select">#}
-{#      <option value="">All Workload Tags</option>#}
-{#      {% for tag in tags %}#}
-{#        <option value="{{ tag.pk }}"{% if current_tag == tag.pk|stringformat:"s" %} selected{% endif %}>#}
-{#          {{ tag.name }}#}
-{#        </option>#}
-{#      {% endfor %}#}
-{#    </select>#}
-{#  </div>#}
-{##}
-{#  <div class="col-md-3">#}
-{#    <select name="sort" class="form-select">#}
-{#      <option value="newest"{% if current_sort == "newest" %} selected{% endif %}>Newest First</option>#}
-{#      <option value="oldest"{% if current_sort == "oldest" %} selected{% endif %}>Oldest First</option>#}
-{#      <option value="fps_desc"{% if current_sort == "fps_desc" %} selected{% endif %}>Avg FPS: High to Low</option>#}
-{#      <option value="fps_asc"{% if current_sort == "fps_asc" %} selected{% endif %}>Avg FPS: Low to High</option>#}
-{#      <option value="score_desc"{% if current_sort == "score_desc" %} selected{% endif %}>Score: High to Low</option>#}
-{#      <option value="temp_desc"{% if current_sort == "temp_desc" %} selected{% endif %}>Max Temp: High to Low</option>#}
-{#    </select>#}
-{#  </div>#}
-{##}
-{#  <div class="col-12 d-flex gap-2">#}
-{#    <button type="submit" class="btn btn-primary btn-sm">Apply</button>#}
-{#    <a href="{% url 'benchmarks:list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>#}
-{#  </div>#}
-{#</form>#}
-{##}
-{#{% if benchmarks %}#}
-{#  <div class="list-group">#}
-{#    {% for benchmark in benchmarks %}#}
-{#      <a#}
-{#        href="{% url 'benchmarks:detail' benchmark.pk %}"#}
-{#        class="list-group-item list-group-item-action"#}
-{#      >#}
-{#        <div class="d-flex justify-content-between align-items-start gap-2">#}
-{#          <div>#}
-{#            <h2 class="h5 mb-1">{{ benchmark.title }}</h2>#}
-{#            <div class="small text-muted">#}
-{#              Build: <strong>{{ benchmark.build.title }}</strong>#}
-{#              &middot; Author: <strong>{{ benchmark.author }}</strong>#}
-{#            </div>#}
-{#          </div>#}
-{#          <span class="badge text-bg-secondary">{{ benchmark.get_resolution_display }}</span>#}
-{#        </div>#}
-{##}
-{#        <div class="small mt-2">#}
-{#          Avg FPS: <strong>{% if benchmark.avg_fps is not None %}{{ benchmark.avg_fps }}{% else %}N/A{% endif %}</strong>#}
-{#          &middot; 1% Low: <strong>{% if benchmark.one_percent_low_fps is not None %}{{ benchmark.one_percent_low_fps }}{% else %}N/A{% endif %}</strong>#}
-{#          &middot; Score: <strong>{% if benchmark.score is not None %}{{ benchmark.score }}{% else %}N/A{% endif %}</strong>#}
-{#          &middot; Max Temp: <strong>{% if benchmark.max_temp_c is not None %}{{ benchmark.max_temp_c }} &deg;C{% else %}N/A{% endif %}</strong>#}
-{#        </div>#}
-{##}
-{#        {% if benchmark.tags.all %}#}
-{#          <div class="mt-2">#}
-{#            {% for tag in benchmark.tags.all %}#}
-{#              <span class="badge text-bg-light border me-1">{{ tag.name }}</span>#}
-{#            {% endfor %}#}
-{#          </div>#}
-{#        {% endif %}#}
-{#      </a>#}
-{#    {% endfor %}#}
-{#  </div>#}
-{#{% else %}#}
-{#  <p class="text-muted">No benchmark results match the current filters.</p>#}
-{#{% endif %}#}
-{#{% endblock %}#}
-
-
-{% extends "base.html" %}
+{% extends "common/base.html" %}
 
 {% block title %}Benchmarks{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h1 class="h2 mb-0">Benchmarks</h1>
+  {% if user.is_authenticated %}
+    <a href="{% url 'benchmarks:create' %}" class="btn btn-primary">New Benchmark</a>
+  {% endif %}
 </div>
 
 <form method="get" class="row g-2 mb-4">
@@ -160,7 +63,7 @@
 {% if benchmarks %}
   <ul class="list-group">
     {% for benchmark in benchmarks %}
-      <li class="list-group-item d-flex justify-content-between align-items-center">
+      <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
         <div>
           <a href="{% url 'benchmarks:detail' benchmark.pk %}" class="text-decoration-none fw-semibold">
             {{ benchmark.title }}
@@ -172,7 +75,14 @@
             &middot; Score: <strong>{% if benchmark.score is not None %}{{ benchmark.score }}{% else %}N/A{% endif %}</strong>
           </div>
         </div>
-        <span class="small text-muted">by {{ benchmark.author }}</span>
+
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <span class="small text-muted">by {{ benchmark.author }}</span>
+          {% if user.is_authenticated and user == benchmark.author or user.is_staff or user.is_superuser %}
+            <a href="{% url 'benchmarks:update' benchmark.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+            <a href="{% url 'benchmarks:delete' benchmark.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+          {% endif %}
+        </div>
       </li>
     {% endfor %}
   </ul>

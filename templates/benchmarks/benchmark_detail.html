@@ -1,85 +1,4 @@
-{#{% extends "base.html" %}#}
-{##}
-{#{% block title %}{{ benchmark.title }} | Benchmarks{% endblock %}#}
-{##}
-{#{% block content %}#}
-{#<div class="mb-3">#}
-{#  <a href="{% url 'benchmarks:list' %}" class="text-decoration-none">&larr; Back to Benchmarks</a>#}
-{#</div>#}
-{##}
-{#<div class="card mb-4">#}
-{#  <div class="card-body">#}
-{#    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">#}
-{#      <h1 class="h2 mb-0">{{ benchmark.title }}</h1>#}
-{#      <span class="badge text-bg-secondary">{{ benchmark.get_resolution_display }}</span>#}
-{#    </div>#}
-{##}
-{#    <p class="text-muted small mb-3">#}
-{#      Build:#}
-{#      <a href="{% url 'builds:detail' benchmark.build.pk %}" class="text-decoration-none">#}
-{#        <strong>{{ benchmark.build.title }}</strong>#}
-{#      </a>#}
-{#      &middot; Author: <strong>{{ benchmark.author }}</strong>#}
-{#      &middot; Recorded: <strong>{{ benchmark.created_at|date:"M d, Y" }}</strong>#}
-{#    </p>#}
-{##}
-{#    <div class="row g-3 mb-3">#}
-{#      <div class="col-6 col-md-3">#}
-{#        <div class="border rounded p-2">#}
-{#          <div class="small text-muted">Avg FPS</div>#}
-{#          <div class="fw-semibold">#}
-{#            {% if benchmark.avg_fps is not None %}{{ benchmark.avg_fps }}{% else %}N/A{% endif %}#}
-{#          </div>#}
-{#        </div>#}
-{#      </div>#}
-{##}
-{#      <div class="col-6 col-md-3">#}
-{#        <div class="border rounded p-2">#}
-{#          <div class="small text-muted">1% Low FPS</div>#}
-{#          <div class="fw-semibold">#}
-{#            {% if benchmark.one_percent_low_fps is not None %}{{ benchmark.one_percent_low_fps }}{% else %}N/A{% endif %}#}
-{#          </div>#}
-{#        </div>#}
-{#      </div>#}
-{##}
-{#      <div class="col-6 col-md-3">#}
-{#        <div class="border rounded p-2">#}
-{#          <div class="small text-muted">Score</div>#}
-{#          <div class="fw-semibold">#}
-{#            {% if benchmark.score is not None %}{{ benchmark.score }}{% else %}N/A{% endif %}#}
-{#          </div>#}
-{#        </div>#}
-{#      </div>#}
-{##}
-{#      <div class="col-6 col-md-3">#}
-{#        <div class="border rounded p-2">#}
-{#          <div class="small text-muted">Max Temp</div>#}
-{#          <div class="fw-semibold">#}
-{#            {% if benchmark.max_temp_c is not None %}{{ benchmark.max_temp_c }} &deg;C{% else %}N/A{% endif %}#}
-{#          </div>#}
-{#        </div>#}
-{#      </div>#}
-{#    </div>#}
-{##}
-{#    {% if benchmark.notes %}#}
-{#      <p class="mb-3">{{ benchmark.notes|linebreaksbr }}</p>#}
-{#    {% else %}#}
-{#      <p class="text-muted fst-italic mb-3">No benchmark notes provided.</p>#}
-{#    {% endif %}#}
-{##}
-{#    <div>#}
-{#      {% for tag in benchmark.tags.all %}#}
-{#        <span class="badge text-bg-light border me-1">{{ tag.name }}</span>#}
-{#      {% empty %}#}
-{#        <span class="small text-muted">No workload tags</span>#}
-{#      {% endfor %}#}
-{#    </div>#}
-{#  </div>#}
-{#</div>#}
-{#{% endblock %}#}
-
-
-{% extends "base.html" %}
+{% extends "common/base.html" %}
 
 {% block title %}{{ benchmark.title }} | Benchmarks{% endblock %}
 
@@ -90,9 +9,17 @@
 
 <div class="card mb-4">
   <div class="card-body">
-    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
       <h1 class="h2 mb-0">{{ benchmark.title }}</h1>
-      <span class="badge text-bg-secondary">{{ benchmark.get_resolution_display }}</span>
+
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <span class="badge text-bg-secondary">{{ benchmark.get_resolution_display }}</span>
+
+        {% if user.is_authenticated and user == benchmark.author or user.is_staff or user.is_superuser %}
+          <a href="{% url 'benchmarks:update' benchmark.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <a href="{% url 'benchmarks:delete' benchmark.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+        {% endif %}
+      </div>
     </div>
 
     <p class="text-muted small mb-3">

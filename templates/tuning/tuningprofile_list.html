@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "common/base.html" %}
 {% load tuning_extras %}
 
 {% block title %}Tuning Profiles{% endblock %}
@@ -6,6 +6,9 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h1 class="h2 mb-0">Tuning Profiles</h1>
+  {% if user.is_authenticated %}
+    <a href="{% url 'tuning:create' %}" class="btn btn-primary">New Profile</a>
+  {% endif %}
 </div>
 
 <form method="get" class="row g-2 mb-4">
@@ -39,7 +42,7 @@
 {% if tuning_profiles %}
   <ul class="list-group">
     {% for profile in tuning_profiles %}
-      <li class="list-group-item d-flex justify-content-between align-items-center">
+      <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
         <div>
           <a href="{% url 'tuning:detail' profile.pk %}" class="text-decoration-none fw-semibold">
             {{ profile.name }}
@@ -49,7 +52,14 @@
             &middot; {% tuning_summary profile.cpu_boost_mhz profile.gpu_core_mhz profile.gpu_mem_mhz %}
           </div>
         </div>
-        <span class="small text-muted">by {{ profile.author }}</span>
+
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <span class="small text-muted">by {{ profile.author }}</span>
+          {% if user.is_authenticated and user == profile.author or user.is_staff or user.is_superuser %}
+            <a href="{% url 'tuning:update' profile.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+            <a href="{% url 'tuning:delete' profile.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+          {% endif %}
+        </div>
       </li>
     {% endfor %}
   </ul>

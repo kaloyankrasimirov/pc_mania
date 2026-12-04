@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "common/base.html" %}
 {% load tuning_extras %}
 
 {% block title %}{{ tuning_profile.name }} | Tuning Profiles{% endblock %}
@@ -10,9 +10,17 @@
 
 <div class="card mb-4">
   <div class="card-body">
-    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
       <h1 class="h2 mb-0">{{ tuning_profile.name }}</h1>
-      <span class="badge text-bg-secondary">CPU +{{ tuning_profile.cpu_boost_mhz }} MHz</span>
+
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <span class="badge text-bg-secondary">CPU +{{ tuning_profile.cpu_boost_mhz }} MHz</span>
+
+        {% if user.is_authenticated and user == tuning_profile.author or user.is_staff or user.is_superuser %}
+          <a href="{% url 'tuning:update' tuning_profile.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <a href="{% url 'tuning:delete' tuning_profile.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+        {% endif %}
+      </div>
     </div>
 
     <p class="text-muted small mb-3">
