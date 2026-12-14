@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from benchmarks.models import BenchmarkResult
+from benchmarks.models import BenchmarkResult, WorkloadTag
 
 
 class BenchmarkResultForm(forms.ModelForm):
@@ -86,5 +86,126 @@ class BenchmarkResultForm(forms.ModelForm):
 
         if avg_fps is None and score is None:
             raise ValidationError("Provide either average FPS or a benchmark score.")
+
+        return cleaned_data
+
+
+class WorkloadTagForm(forms.ModelForm):
+    class Meta:
+        model = WorkloadTag
+        fields = ["name"]
+        labels = {
+            "name": "Tag Name",
+        }
+        help_texts = {
+            "name": "Short workload label (2–40 characters, e.g., Ray Tracing, Cinebench).",
+        }
+        error_messages = {
+            "name": {
+                "required": "Please enter a workload tag name.",
+                "max_length": "Tag name must be 40 characters or fewer.",
+                "unique": "A workload tag with this name already exists.",
+            },
+        }
+        widgets = {
+            "name": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g., Ray Tracing, 1440p Ultra, Stress Test",
+                }
+            ),
+        }
+
+    def clean_name(self):
+        name = (self.cleaned_data.get("name") or "").strip()
+        if len(name) < 2:
+            raise ValidationError("Tag name must be at least 2 characters.")
+
+        qs = WorkloadTag.objects.filter(name__iexact=name)
+        if self.instance and self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise ValidationError("A workload tag with this name already exists.")
+
+        return name
+
+
+class BenchmarkFilterForm(forms.Form):
+    SORT_CHOICES = [
+        ("newest", "Newest"),
+        ("oldest", "Oldest"),
+        ("fps_desc", "Highest Avg FPS"),
+        ("fps_asc", "Lowest Avg FPS"),
+        ("score_desc", "Highest Score"),
+        ("temp_desc", "Highest Temp"),
+    ]
+
+    q = forms.CharField(
+        required=False,
+        max_length=100,
+        label="Search",
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Game, build, or notes...",
+            }
+        ),
+    )
+    resolution = forms.ChoiceField(
+        required=False,
+        label="Resolution",
+        choices=[("", "All Resolutions"), *BenchmarkResult.ResolutionChoices.choices],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    tag = forms.ModelChoiceField(
+        required=False,
+        queryset=WorkloadTag.objects.order_by("name"),
+        empty_label="All Tags",
+        label="Workload Tag",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    min_avg_fps = forms.DecimalField(
+        required=False,
+        min_value=0,
+        max_digits=6,
+        decimal_places=1,
+        label="Min Avg FPS",
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control",
+                "step": "0.1",
+                "min": 0,
+                "placeholder": "e.g., 60.0",
+            }
+        ),
+    )
+    max_temp_c = forms.IntegerField(
+        required=False,
+        min_value=10,
+        max_value=150,
+        label="Max Temp (°C)",
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control",
+                "min": 10,
+                "max": 150,
+                "placeholder": "e.g., 80",
+            }
+        ),
+    )
+    sort = forms.ChoiceField(
+        required=False,
+        label="Sort By",
+        choices=SORT_CHOICES,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean() or {}
+        cleaned_data["q"] = (cleaned_data.get("q") or "").strip()
+
+        min_avg_fps = cleaned_data.get("min_avg_fps")
+        if min_avg_fps is not None and min_avg_fps > 2000:
+            self.add_error("min_avg_fps", "Minimum average FPS cannot exceed 2000.")
 
         return cleaned_data

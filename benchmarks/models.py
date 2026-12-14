@@ -9,8 +9,19 @@ class WorkloadTag(models.Model):
         unique=True,
     )
 
+    def clean(self):
+        super().clean()
+        if self.name:
+            self.name = self.name.strip()
+            qs = WorkloadTag.objects.filter(name__iexact=self.name)
+            if self.pk:
+                qs = qs.exclude(pk=self.pk)
+            if qs.exists():
+                raise ValidationError({"name": "A workload tag with this name already exists."})
+
     def __str__(self):
         return self.name
+
 
 
 class BenchmarkResult(models.Model):
@@ -85,6 +96,13 @@ class BenchmarkResult(models.Model):
 
     def clean(self):
         super().clean()
+        errors = {}
+
+        if self.avg_fps is not None and self.avg_fps < 0:
+            errors["avg_fps"] = "Average FPS cannot be negative."
+
+        if self.one_percent_low_fps is not None and self.one_percent_low_fps < 0:
+            errors["one_percent_low_fps"] = "1% low FPS cannot be negative."
 
         if (
             self.avg_fps is not None
@@ -94,6 +112,9 @@ class BenchmarkResult(models.Model):
             raise ValidationError(
                 {'one_percent_low_fps': '1% low FPS cannot exceed average FPS.'}
             )
+
+        if errors:
+            raise ValidationError(errors)
 
         if self.avg_fps is None and self.score is None:
             raise ValidationError(

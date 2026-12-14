@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from components.models import Components
 
 
+
 class ComponentForm(forms.ModelForm):
     class Meta:
         model = Components
@@ -82,9 +83,9 @@ class ComponentForm(forms.ModelForm):
         return model_name
 
     def clean(self):
-        cleaned_data = super().clean()
+        cleaned_data = super().clean() or {}
         brand = cleaned_data.get('brand')
-        model_name = cleaned_data.get('model_name')
+        model_name = cleaned_data.get('model')
         tdp_watts = cleaned_data.get('tdp_watts')
 
         if tdp_watts is not None and tdp_watts > 1500:
@@ -92,12 +93,86 @@ class ComponentForm(forms.ModelForm):
 
         if brand and model_name:
             qs = Components.objects.filter(
-                brand__icontains=brand,
+                brand__iexact=brand,
                 model__iexact=model_name,
             )
             if self.instance and self.instance.pk:
                 qs = qs.exclude(pk=self.instance.pk)
             if qs.exists():
                 raise ValidationError(f'{brand} {model_name} already exists in the component catalog')
+
+        return cleaned_data
+
+
+class ComponentFilterForm(forms.Form):
+    SORT_CHOICES = [
+        ("brand", "Brand (A–Z)"),
+        ("brand_desc", "Brand (Z–A)"),
+        ("newest", "Newest"),
+        ("tdp_high", "Highest TDP"),
+        ("tdp_low", "Lowest TDP"),
+    ]
+
+    q = forms.CharField(
+        required=False,
+        max_length=100,
+        label="Search",
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "e.g., AMD, RX 9070, Corsair",
+            }
+        ),
+    )
+    category = forms.ChoiceField(
+        required=False,
+        label="Category",
+        choices=[("", "All Categories"), *Components.CategoryChoices.choices],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    min_tdp = forms.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=1500,
+        label="Min TDP (W)",
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control",
+                "min": 0,
+                "max": 1500,
+                "placeholder": "0",
+            }
+        ),
+    )
+    max_tdp = forms.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=1500,
+        label="Max TDP (W)",
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control",
+                "min": 0,
+                "max": 1500,
+                "placeholder": "1500",
+            }
+        ),
+    )
+    sort = forms.ChoiceField(
+        required=False,
+        label="Sort By",
+        choices=SORT_CHOICES,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean() or {}
+        cleaned_data["q"] = (cleaned_data.get("q") or "").strip()
+
+        min_tdp = cleaned_data.get("min_tdp")
+        max_tdp = cleaned_data.get("max_tdp")
+
+        if min_tdp is not None and max_tdp is not None and min_tdp > max_tdp:
+            self.add_error("max_tdp", "Max TDP must be greater than or equal to Min TDP.")
 
         return cleaned_data

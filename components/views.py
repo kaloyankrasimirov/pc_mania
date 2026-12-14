@@ -1,12 +1,11 @@
 from django.db.models import Q
-from django.template.base import kwarg_re
 from django.urls import reverse_lazy
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.contrib import messages
 from builds.models import Build
 from common.mixins import StaffOrOwnerMixin
-from components.forms import ComponentForm
+from components.forms import ComponentForm, ComponentFilterForm
 from components.models import Components
 
 COMPONENT_SORT_OPTIONS = {
@@ -20,29 +19,47 @@ COMPONENT_SORT_OPTIONS = {
 class ComponentListView(ListView):
     model = Components
     context_object_name = "components"
-    template_name = 'components/component_list.html'
+    template_name = "components/component_list.html"
+
+    def get_filter_form(self):
+        if not hasattr(self, "_filter_form"):
+            self._filter_form = ComponentFilterForm(self.request.GET or None)
+        return self._filter_form
 
     def get_queryset(self):
-        queryset = Components.objects.select_related('created_by')
+        queryset = Components.objects.select_related("created_by")
+        form = self.get_filter_form()
+        sort_key = "brand"
 
-        search_query = self.request.GET.get('q', '').strip()
-        if search_query:
-            queryset = queryset.filter(
-                Q(brand__icontains=search_query)
-                | Q(model__icontains=search_query)
-                | Q(spec_summary__icontains=search_query)
-            )
+        if form.is_valid():
+            q = form.cleaned_data.get("q")
+            if q:
+                queryset = queryset.filter(
+                    Q(brand__icontains=q)
+                    | Q(model__icontains=q)
+                    | Q(spec_summary__icontains=q)
+                )
 
-        category = self.request.GET.get('category', '').strip()
-        if category in Components.CategoryChoices.values:
-            queryset = queryset.filter(category=category)
+            category = form.cleaned_data.get("category")
+            if category:
+                queryset = queryset.filter(category=category)
 
-        sort_key = self.request.GET.get('sort', 'brand')
-        order_fields = COMPONENT_SORT_OPTIONS.get(sort_key, ('brand', 'model', 'pk'))
+            min_tdp = form.cleaned_data.get("min_tdp")
+            if min_tdp is not None:
+                queryset = queryset.filter(tdp_watts__gte=min_tdp)
+
+            max_tdp = form.cleaned_data.get("max_tdp")
+            if max_tdp is not None:
+                queryset = queryset.filter(tdp_watts__lte=max_tdp)
+
+            sort_key = form.cleaned_data.get("sort") or "brand"
+
+        order_fields = COMPONENT_SORT_OPTIONS.get(sort_key, ("brand", "model", "pk"))
         return queryset.order_by(*order_fields)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["filter_form"] = self.get_filter_form()
         context["categories"] = Components.CategoryChoices.choices
         context["current_q"] = self.request.GET.get("q", "").strip()
         context["current_category"] = self.request.GET.get("category", "").strip()
@@ -99,7 +116,7 @@ class ComponentUpdateView(StaffOrOwnerMixin, UpdateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, f"Component '{self.object} was updated")
+        messages.success(self.request, f"Component {self.object} was updated")
         return response
 
 

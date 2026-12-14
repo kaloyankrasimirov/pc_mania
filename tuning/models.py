@@ -47,11 +47,11 @@ class TuningProfile(models.Model):
     def clean(self):
         super().clean()
         errors = {}
-        if self.cpu_boost_mhz >= 6000:
+        if self.cpu_boost_mhz > 6000:
             errors["cpu_boost_mhz"] = "CPU clock cannot exceed 6000 MHz."
-        if self.gpu_core_mhz is not None and self.gpu_core_mhz >= 4000:
+        if self.gpu_core_mhz is not None and self.gpu_core_mhz > 4000:
             errors["gpu_core_mhz"] = "GPU core clock/offset value looks out of range."
-        if self.gpu_mem_mhz is not None and self.gpu_mem_mhz >= 3000:
+        if self.gpu_mem_mhz is not None and self.gpu_mem_mhz > 3000:
             errors["gpu_mem_mhz"] = "GPU memory clock/offset value looks out of range."
         if errors:
             raise ValidationError(errors)

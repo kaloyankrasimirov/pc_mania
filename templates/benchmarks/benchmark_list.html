@@ -5,56 +5,72 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h1 class="h2 mb-0">Benchmarks</h1>
-  {% if user.is_authenticated %}
-    <a href="{% url 'benchmarks:create' %}" class="btn btn-primary">New Benchmark</a>
-  {% endif %}
+  <div class="d-flex gap-2">
+    <a href="{% url 'benchmarks:tag_list' %}" class="btn btn-outline-secondary">Workload Tags</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'benchmarks:create' %}" class="btn btn-primary">New Benchmark</a>
+    {% endif %}
+  </div>
 </div>
 
-<form method="get" class="row g-2 mb-4">
+<form method="get" novalidate class="row g-2 mb-4">
+  {% if filter_form.non_field_errors %}
+    <div class="col-12">
+      <div class="alert alert-danger py-2 mb-0">
+        {{ filter_form.non_field_errors }}
+      </div>
+    </div>
+  {% endif %}
+
   <div class="col-md-4">
-    <input
-      type="text"
-      name="q"
-      value="{{ current_q }}"
-      class="form-control"
-      placeholder="Search title, build, or notes..."
-    >
+    <label for="{{ filter_form.q.id_for_label }}" class="form-label small mb-1">{{ filter_form.q.label }}</label>
+    {{ filter_form.q }}
+    {% if filter_form.q.errors %}
+      <div class="text-danger small mt-1">{{ filter_form.q.errors|join:", " }}</div>
+    {% endif %}
   </div>
 
   <div class="col-md-2">
-    <select name="resolution" class="form-select">
-      <option value="">All Resolutions</option>
-      {% for value, label in resolutions %}
-        <option value="{{ value }}"{% if current_resolution == value %} selected{% endif %}>
-          {{ label }}
-        </option>
-      {% endfor %}
-    </select>
+    <label for="{{ filter_form.resolution.id_for_label }}" class="form-label small mb-1">{{ filter_form.resolution.label }}</label>
+    {{ filter_form.resolution }}
+    {% if filter_form.resolution.errors %}
+      <div class="text-danger small mt-1">{{ filter_form.resolution.errors|join:", " }}</div>
+    {% endif %}
   </div>
 
   <div class="col-md-3">
-    <select name="tag" class="form-select">
-      <option value="">All Workload Tags</option>
-      {% for tag in tags %}
-        <option value="{{ tag.pk }}"{% if current_tag == tag.pk|stringformat:"s" %} selected{% endif %}>
-          {{ tag.name }}
-        </option>
-      {% endfor %}
-    </select>
+    <label for="{{ filter_form.tag.id_for_label }}" class="form-label small mb-1">{{ filter_form.tag.label }}</label>
+    {{ filter_form.tag }}
+    {% if filter_form.tag.errors %}
+      <div class="text-danger small mt-1">{{ filter_form.tag.errors|join:", " }}</div>
+    {% endif %}
   </div>
 
   <div class="col-md-3">
-    <select name="sort" class="form-select">
-      <option value="newest"{% if current_sort == "newest" %} selected{% endif %}>Newest First</option>
-      <option value="oldest"{% if current_sort == "oldest" %} selected{% endif %}>Oldest First</option>
-      <option value="fps_desc"{% if current_sort == "fps_desc" %} selected{% endif %}>Avg FPS: High to Low</option>
-      <option value="fps_asc"{% if current_sort == "fps_asc" %} selected{% endif %}>Avg FPS: Low to High</option>
-      <option value="score_desc"{% if current_sort == "score_desc" %} selected{% endif %}>Score: High to Low</option>
-      <option value="temp_desc"{% if current_sort == "temp_desc" %} selected{% endif %}>Max Temp: High to Low</option>
-    </select>
+    <label for="{{ filter_form.sort.id_for_label }}" class="form-label small mb-1">{{ filter_form.sort.label }}</label>
+    {{ filter_form.sort }}
+    {% if filter_form.sort.errors %}
+      <div class="text-danger small mt-1">{{ filter_form.sort.errors|join:", " }}</div>
+    {% endif %}
   </div>
 
-  <div class="col-12 d-flex gap-2">
+  <div class="col-md-3">
+    <label for="{{ filter_form.min_avg_fps.id_for_label }}" class="form-label small mb-1">{{ filter_form.min_avg_fps.label }}</label>
+    {{ filter_form.min_avg_fps }}
+    {% if filter_form.min_avg_fps.errors %}
+      <div class="text-danger small mt-1">{{ filter_form.min_avg_fps.errors|join:", " }}</div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-3">
+    <label for="{{ filter_form.max_temp_c.id_for_label }}" class="form-label small mb-1">{{ filter_form.max_temp_c.label }}</label>
+    {{ filter_form.max_temp_c }}
+    {% if filter_form.max_temp_c.errors %}
+      <div class="text-danger small mt-1">{{ filter_form.max_temp_c.errors|join:", " }}</div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-6 d-flex align-items-end gap-2">
     <button type="submit" class="btn btn-primary btn-sm">Apply</button>
     <a href="{% url 'benchmarks:list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
   </div>
@@ -73,6 +89,7 @@
             &middot; {{ benchmark.get_resolution_display }}
             &middot; Avg FPS: <strong>{% if benchmark.avg_fps is not None %}{{ benchmark.avg_fps }}{% else %}N/A{% endif %}</strong>
             &middot; Score: <strong>{% if benchmark.score is not None %}{{ benchmark.score }}{% else %}N/A{% endif %}</strong>
+            &middot; Peak Temp: <strong>{% if benchmark.max_temp_c is not None %}{{ benchmark.max_temp_c }}°C{% else %}N/A{% endif %}</strong>
           </div>
         </div>
 

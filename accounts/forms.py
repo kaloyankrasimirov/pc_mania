@@ -37,6 +37,7 @@ class RegisterForm(UserCreationForm):
             profile = user.profile
             profile.display_name = self.cleaned_data.get('display_name', '')
             profile.favorite_platform = self.cleaned_data.get('favorite_platform', '')
+            profile.save()
 
         return user
 
