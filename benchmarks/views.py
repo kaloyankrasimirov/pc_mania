@@ -6,6 +6,8 @@ from django.views.generic import DetailView, ListView, CreateView, UpdateView, D
 from benchmarks.forms import BenchmarkResultForm, WorkloadTagForm, BenchmarkFilterForm
 from benchmarks.models import BenchmarkResult, WorkloadTag
 from common.mixins import StaffOrOwnerMixin
+from benchmarks.tasks import process_new_benchmark
+
 
 BENCHMARK_SORT_OPTIONS = {
     "newest": ("-created_at", "-pk"),
@@ -89,7 +91,9 @@ class BenchmarkCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.author = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        process_new_benchmark.delay(self.object.pk)
+        return response
 
 
 class BenchmarkUpdateView(StaffOrOwnerMixin, UpdateView):

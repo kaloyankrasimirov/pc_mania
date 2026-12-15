@@ -1,8 +1,8 @@
 
 from django.contrib import admin
 from django.urls import path, include
-from django.views.generic import TemplateView
-
+from benchmarks.api_views import BenchmarkDetailAPIView, BenchmarkListCreateAPIView
+from builds.api_views import BuildDetailAPIView, BuildListCreateAPIView
 urlpatterns = [
     path('', include('common.urls')),
     path('admin/', admin.site.urls),
@@ -11,4 +11,8 @@ urlpatterns = [
     path("components/", include("components.urls")),
     path("benchmarks/", include("benchmarks.urls")),
     path("tuning/", include("tuning.urls")),
+    path('api/builds/', BuildListCreateAPIView.as_view(), name='api-build-list'),
+    path('api/builds/<int:pk>/', BuildDetailAPIView.as_view(), name='api-build-detail'),
+    path('api/benchmarks/', BenchmarkListCreateAPIView.as_view(), name='api-benchmark-list'),
+    path('api/benchmarks/<int:pk>/', BenchmarkDetailAPIView.as_view(), name='api-benchmark-detail'),
 ]
