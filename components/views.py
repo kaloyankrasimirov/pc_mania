@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import DetailView, ListView
@@ -90,11 +91,14 @@ class ComponentDetailView(DetailView):
         return context
 
 
-class ComponentCreateView(StaffOrOwnerMixin, CreateView):
+class ComponentCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = Components
     form_class = ComponentForm
     template_name = 'components/component_form.html'
     success_url = reverse_lazy('components:list')
+
+    def test_func(self):
+        return self.request.user.is_staff
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
@@ -102,11 +106,14 @@ class ComponentCreateView(StaffOrOwnerMixin, CreateView):
         messages.success(self.request, f"Component '{self.object}' was added to the catalog.",)
         return response
 
-class ComponentUpdateView(StaffOrOwnerMixin, UpdateView):
+class ComponentUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Components
     form_class = ComponentForm
     template_name = 'components/component_form.html'
     success_url = reverse_lazy('components:list')
+
+    def test_func(self):
+        return self.request.user.is_staff
 
 
     def get_form_kwargs(self):
@@ -120,11 +127,14 @@ class ComponentUpdateView(StaffOrOwnerMixin, UpdateView):
         return response
 
 
-class ComponentDeleteView(StaffOrOwnerMixin, DeleteView):
+class ComponentDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Components
     template_name = "common/confirm_delete.html"
     context_object_name = "component"
     success_url = reverse_lazy("components:list")
+
+    def test_func(self):
+        return self.request.user.is_staff
 
     def form_valid(self, form):
         component_label = str(self.object)
