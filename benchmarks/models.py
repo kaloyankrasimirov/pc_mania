@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.conf import settings
+from django.urls import reverse
 
 
 class WorkloadTag(models.Model):
@@ -120,3 +121,6 @@ class BenchmarkResult(models.Model):
             raise ValidationError(
                 'Provide either average FPS or a benchmark score.'
             )
+
+    def get_absolute_url(self):
+        return reverse("benchmarks:detail", kwargs={"pk": self.pk})

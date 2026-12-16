@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.conf import settings
+from django.urls import reverse
 
 
 class Build(models.Model):
@@ -44,3 +45,6 @@ class Build(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse("builds:detail", kwargs={"pk": self.pk})

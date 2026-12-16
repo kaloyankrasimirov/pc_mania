@@ -60,7 +60,12 @@ class TuningProfileForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
+
+        if not (self.instance and self.instance.pk) and user is not None:
+            self.fields["build"].queryset = self.fields["build"].queryset.filter(owner=user)
+
         if self.instance and self.instance.pk:
             self.fields["author_display"].initial = str(self.instance.author)
             self.fields["build"].disabled = True

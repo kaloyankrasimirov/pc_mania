@@ -44,11 +44,11 @@ class BenchmarkResultForm(forms.ModelForm):
             "notes": "Driver version, presets, upscaling/RT status, or run details.",
         }
         widgets = {
-            "title": forms.TextInput(attrs={"placeholder": "e.g., Cyberpunk 2077 RT Overdrive"}),
-            "avg_fps": forms.NumberInput(attrs={"step": "0.1", "placeholder": "e.g., 94.5"}),
-            "one_percent_low_fps": forms.NumberInput(attrs={"step": "0.1", "placeholder": "e.g., 68.0"}),
-            "score": forms.NumberInput(attrs={"placeholder": "e.g., 14250"}),
-            "max_temp_c": forms.NumberInput(attrs={"placeholder": "e.g., 72"}),
+            "title": forms.TextInput(attrs={"placeholder": "Cyberpunk 2077 RT Overdrive"}),
+            "avg_fps": forms.NumberInput(attrs={"step": "0.1", "placeholder": "94.5"}),
+            "one_percent_low_fps": forms.NumberInput(attrs={"step": "0.1", "placeholder": "68.0"}),
+            "score": forms.NumberInput(attrs={"placeholder": "14250"}),
+            "max_temp_c": forms.NumberInput(attrs={"placeholder": "72"}),
             "tags": forms.SelectMultiple(attrs={"size": 4}),
             "notes": forms.Textarea(
                 attrs={
@@ -59,12 +59,15 @@ class BenchmarkResultForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
         if self.instance and self.instance.pk:
             self.fields["author_display"].initial = str(self.instance.author)
             self.fields["build"].disabled = True
         else:
             self.fields.pop("author_display", None)
+            if user is not None:
+                self.fields["build"].queryset = self.fields["build"].queryset.filter(owner=user)
 
         for field in self.fields.values():
             css_class = field.widget.attrs.get("class", "")
@@ -98,7 +101,7 @@ class WorkloadTagForm(forms.ModelForm):
             "name": "Tag Name",
         }
         help_texts = {
-            "name": "Short workload label (2–40 characters, e.g., Ray Tracing, Cinebench).",
+            "name": "Short workload label (2–40 characters).",
         }
         error_messages = {
             "name": {
@@ -111,7 +114,7 @@ class WorkloadTagForm(forms.ModelForm):
             "name": forms.TextInput(
                 attrs={
                     "class": "form-control",
-                    "placeholder": "e.g., Ray Tracing, 1440p Ultra, Stress Test",
+                    "placeholder": "Ray Tracing, 1440p Ultra, Stress Test",
                 }
             ),
         }
@@ -175,7 +178,7 @@ class BenchmarkFilterForm(forms.Form):
                 "class": "form-control",
                 "step": "0.1",
                 "min": 0,
-                "placeholder": "e.g., 60.0",
+                "placeholder": "60.0",
             }
         ),
     )
@@ -189,7 +192,7 @@ class BenchmarkFilterForm(forms.Form):
                 "class": "form-control",
                 "min": 10,
                 "max": 150,
-                "placeholder": "e.g., 80",
+                "placeholder": "80",
             }
         ),
     )

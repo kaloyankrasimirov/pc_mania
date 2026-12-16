@@ -10,7 +10,7 @@
     <form method="post" class="d-flex gap-2">
       {% csrf_token %}
       <button type="submit" class="btn btn-danger">Delete</button>
-      <a href="{{ cancel_url|default:'/' }}" class="btn btn-secondary">Cancel</a>
+      <a href="{{ object.get_absolute_url }}" class="btn btn-secondary">Cancel</a>
     </form>
   </div>
 </div>

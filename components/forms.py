@@ -3,7 +3,6 @@ from django.core.exceptions import ValidationError
 from components.models import Components
 
 
-
 class ComponentForm(forms.ModelForm):
     class Meta:
         model = Components
@@ -48,15 +47,15 @@ class ComponentForm(forms.ModelForm):
         }
 
         widgets = {
-            "brand": forms.TextInput(attrs={"placeholder": "e.g., AMD, Sapphire, Corsair"}),
-            "model": forms.TextInput(attrs={"placeholder": "e.g., Radeon RX 9070 Nitro+"}),
+            "brand": forms.TextInput(attrs={"placeholder": "AMD, Sapphire, Corsair"}),
+            "model": forms.TextInput(attrs={"placeholder": "Radeon RX 9070 Nitro+"}),
             "tdp_watts": forms.NumberInput(
-                attrs={"placeholder": "e.g., 220", "min": 0, "max": 1500}
+                attrs={"placeholder": "220", "min": 0, "max": 1500}
             ),
             "spec_summary": forms.Textarea(
                 attrs={
                     "rows": 3,
-                    "placeholder": "e.g., 16GB GDDR6, 256-bit, PCIe 5.0",
+                    "placeholder": "16GB GDDR6, 256-bit, PCIe 5.0",
                 }
             ),
         }
@@ -68,7 +67,14 @@ class ComponentForm(forms.ModelForm):
         if lock_identity:
             for field_name in ('category', 'brand', 'model'):
                 if field_name in self.fields:
-                    self.fields[field_name].disabled=True
+                    self.fields[field_name].disabled = True
+
+        for field in self.fields.values():
+            css_class = field.widget.attrs.get("class", "")
+            if isinstance(field.widget, forms.Select):
+                field.widget.attrs["class"] = f"{css_class} form-select".strip()
+            else:
+                field.widget.attrs["class"] = f"{css_class} form-control".strip()
 
     def clean_brand(self):
         brand = (self.cleaned_data.get('brand') or '').strip()
@@ -120,7 +126,7 @@ class ComponentFilterForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "e.g., AMD, RX 9070, Corsair",
+                "placeholder": "AMD, RX 9070, Corsair",
             }
         ),
     )

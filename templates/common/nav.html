@@ -1,34 +1,74 @@
-<header style="background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.85rem 0;">
-    <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
-            <a href="/" style="font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none;">
-                PC Registry
+<header>
+    <nav class="navbar navbar-expand-lg" style="background: var(--surface); border-bottom: 1px solid var(--border);">
+        <div class="container" style="max-width: 1140px;">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 text-light" href="/">
+                <i class="bi bi-cpu-fill text-primary"></i>
+                <span>PC Registry</span>
             </a>
-            <nav style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.95rem;">
-                <a href="/builds/">Builds</a>
-                <a href="/components/">Components</a>
-                <a href="/tuning/">Tuning</a>
-                <a href="/benchmarks/">Benchmarks</a>
-            </nav>
-        </div>
 
-        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; font-size: 0.9rem;">
-            {% if user.is_authenticated %}
-                <span style="color: var(--muted);">
-                    {{ user.profile.display_name|default:user.username }}
-                </span>
-                <a href="/accounts/profile/">Profile</a>
-                {% if user.is_staff or user.is_superuser %}
-                    <a href="{% url 'admin:index' %}">Admin</a>
-                {% endif %}
-                <form method="post" action="/accounts/logout/" style="display: inline; margin: 0;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn">Logout</button>
-                </form>
-            {% else %}
-                <a href="/accounts/login/" class="btn">Login</a>
-                <a href="/accounts/register/" class="btn btn-primary">Register</a>
-            {% endif %}
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link {% if '/builds/' in request.path %}active fw-semibold text-white{% endif %}"
+                           href="/builds/">Builds</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if '/components/' in request.path %}active fw-semibold text-white{% endif %}"
+                           href="/components/">Components</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if '/tuning/' in request.path %}active fw-semibold text-white{% endif %}"
+                           href="/tuning/">Tuning</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if '/benchmarks/' in request.path %}active fw-semibold text-white{% endif %}"
+                           href="/benchmarks/">Benchmarks</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    {% if user.is_authenticated %}
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2 text-light"
+                                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i>
+                                <span>{{ user.profile.display_name|default:user.username }}</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow" style="background: var(--surface-2); border-color: var(--border);">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2" href="/accounts/profile/">
+                                        <i class="bi bi-person"></i> Profile
+                                    </a>
+                                </li>
+                                {% if user.is_staff or user.is_superuser %}
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'admin:index' %}">
+                                            <i class="bi bi-shield-lock"></i> Admin Panel
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="/accounts/logout/" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
+                                            <i class="bi bi-box-arrow-right"></i> Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="/accounts/login/" class="btn btn-sm btn-outline-secondary text-light">Login</a>
+                        <a href="/accounts/register/" class="btn btn-sm btn-primary">Register</a>
+                    {% endif %}
+                </div>
+            </div>
         </div>
-    </div>
+    </nav>
 </header>

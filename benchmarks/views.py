@@ -95,6 +95,11 @@ class BenchmarkCreateView(LoginRequiredMixin, CreateView):
         process_new_benchmark.delay(self.object.pk)
         return response
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
 
 class BenchmarkUpdateView(StaffOrOwnerMixin, UpdateView):
     model = BenchmarkResult

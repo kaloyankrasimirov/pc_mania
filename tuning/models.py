@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.conf import settings
+from django.urls import reverse
 
 
 class TuningProfile(models.Model):
@@ -55,3 +56,6 @@ class TuningProfile(models.Model):
             errors["gpu_mem_mhz"] = "GPU memory clock/offset value looks out of range."
         if errors:
             raise ValidationError(errors)
+
+    def get_absolute_url(self):
+        return reverse("tuning:detail", kwargs={"pk": self.pk})

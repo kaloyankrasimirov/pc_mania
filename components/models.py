@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.conf import settings
+from django.urls import reverse
 
 
 class Components(models.Model):
@@ -57,3 +58,6 @@ class Components(models.Model):
         super().clean()
         if self.tdp_watts is not None and self.tdp_watts > 1500:
             raise ValidationError({"tdp_watts": "TDP cannot exceed 1500W."})
+
+    def get_absolute_url(self):
+        return reverse("components:detail", kwargs={"pk": self.pk})

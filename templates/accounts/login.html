@@ -11,9 +11,9 @@
   <div class="card-body">
     <h1 class="h2 mb-3">Log In</h1>
 
-    <form method="post">
+    <form method="post" novalidate>
       {% csrf_token %}
-      {{ form.as_p }}
+      {% include "common/form_fields.html" %}
       <button type="submit" class="btn btn-primary">Log In</button>
     </form>
 

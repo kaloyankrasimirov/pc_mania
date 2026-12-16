@@ -45,7 +45,7 @@ class BuildForm(forms.ModelForm):
             "title": forms.TextInput(
                 attrs={
                     "class": "form-control",
-                    "placeholder": "e.g., 1440p Gaming Rig, Quiet Workstation",
+                    "placeholder": "1440p Gaming Rig, Quiet Workstation",
                 }
             ),
             "description": forms.Textarea(
