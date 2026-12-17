@@ -7,6 +7,8 @@ env/
 .venv/
 __pycache__/
 *.pyc
+staticfiles/
+media/
 
 # IDEs
 .idea/
