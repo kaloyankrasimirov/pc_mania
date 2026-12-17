@@ -1,0 +1,23 @@
+{% if is_paginated %}
+    <nav class="pagination" aria-label="Pagination">
+        {% if page_obj.has_previous %}
+            <a class="pagination-link" href="{% querystring page=1 %}">&laquo; First</a>
+            <a class="pagination-link" href="{% querystring page=page_obj.previous_page_number %}">&larr; Previous</a>
+        {% else %}
+            <span class="pagination-link is-disabled">&laquo; First</span>
+            <span class="pagination-link is-disabled">&larr; Previous</span>
+        {% endif %}
+
+        <span class="pagination-info">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a class="pagination-link" href="{% querystring page=page_obj.next_page_number %}">Next &rarr;</a>
+            <a class="pagination-link" href="{% querystring page=page_obj.paginator.num_pages %}">Last &raquo;</a>
+        {% else %}
+            <span class="pagination-link is-disabled">Next &rarr;</span>
+            <span class="pagination-link is-disabled">Last &raquo;</span>
+        {% endif %}
+    </nav>
+{% endif %}

@@ -9,33 +9,49 @@
 
 <div class="card mb-4">
   <div class="card-body">
-    <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
-      <div>
-        <h1 class="h2 mb-0">{{ build.title }}</h1>
-        {% if not build.is_public %}
-          <span class="badge text-bg-secondary mt-1">Private</span>
-        {% endif %}
-      </div>
-
-      {% if user.is_authenticated and user == build.owner or user.is_staff or user.is_superuser %}
-        <div class="d-flex gap-2 flex-shrink-0">
-          <a href="{% url 'builds:update' build.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
-          <a href="{% url 'builds:delete' build.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+    <div class="row g-4 align-items-start">
+      {% if build.photo %}
+        <div class="col-md-auto">
+          <img src="{{ build.photo.url }}"
+               alt="{{ build.title }} photo"
+               title="Click to enlarge"
+               class="img-fluid rounded border border-secondary-subtle"
+               style="max-height: 240px; width: auto; cursor: zoom-in;"
+               data-bs-toggle="modal"
+               data-bs-target="#buildPhotoModal">
         </div>
       {% endif %}
+
+      <div class="col">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+          <div>
+            <h1 class="h2 mb-0">{{ build.title }}</h1>
+            {% if not build.is_public %}
+              <span class="badge text-bg-secondary mt-1">Private</span>
+            {% endif %}
+          </div>
+
+          {% if user.is_authenticated and user == build.owner or user.is_staff or user.is_superuser %}
+            <div class="d-flex gap-2 flex-shrink-0">
+              <a href="{% url 'builds:update' build.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+              <a href="{% url 'builds:delete' build.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </div>
+          {% endif %}
+        </div>
+
+        <p class="text-muted small mb-3">
+          Owner: <strong>{{ build.owner }}</strong> &middot;
+          Created: {{ build.created_at|date:"M d, Y H:i" }} &middot;
+          Updated: {{ build.updated_at|date:"M d, Y H:i" }}
+        </p>
+
+        {% if build.description %}
+          <p class="mb-0">{{ build.description|linebreaksbr }}</p>
+        {% else %}
+          <p class="text-muted fst-italic mb-0">No build description provided.</p>
+        {% endif %}
+      </div>
     </div>
-
-    <p class="text-muted small mb-3">
-      Owner: <strong>{{ build.owner }}</strong> &middot;
-      Created: {{ build.created_at|date:"M d, Y H:i" }} &middot;
-      Updated: {{ build.updated_at|date:"M d, Y H:i" }}
-    </p>
-
-    {% if build.description %}
-      <p class="mb-0">{{ build.description|linebreaksbr }}</p>
-    {% else %}
-      <p class="text-muted fst-italic mb-0">No build description provided.</p>
-    {% endif %}
   </div>
 </div>
 
@@ -51,4 +67,23 @@
     <p class="text-muted">No components attached to this build yet.</p>
   {% endif %}
 </section>
+
+{% if build.photo %}
+  <div class="modal fade" id="buildPhotoModal" tabindex="-1" aria-labelledby="buildPhotoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content bg-dark border-secondary">
+        <div class="modal-header border-secondary-subtle py-2">
+          <h5 class="modal-title h6" id="buildPhotoModalLabel">{{ build.title }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center p-2">
+          <img src="{{ build.photo.url }}"
+               alt="{{ build.title }} full size"
+               class="img-fluid rounded"
+               style="max-height: 85vh; width: auto;">
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
 {% endblock %}

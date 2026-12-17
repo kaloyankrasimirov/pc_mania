@@ -12,6 +12,11 @@ class Profile(models.Model):
     bio = models.TextField(max_length=500, blank=True)
     favorite_platform = models.CharField(max_length=50, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
+    avatar = models.ImageField(
+        upload_to='avatars/',
+        blank=True,
+        null=True,
+    )
 
     def __str__(self):
         if self.display_name:

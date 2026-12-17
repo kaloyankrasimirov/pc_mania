@@ -86,9 +86,6 @@
               {% else %}
                 TDP: N/A
               {% endif %}
-              {% if item.created_by %}
-                &middot; Added by {{ item.created_by }}
-              {% endif %}
             </p>
             {% if item.spec_summary %}
               <p class="card-text small mb-0">{{ item.spec_summary|truncatewords:25 }}</p>
@@ -103,4 +100,5 @@
     No components match the current filter. <a href="{% url 'components:list' %}">Clear filters</a> to see all components.
   </div>
 {% endif %}
+{% include "common/pagination.html" %}
 {% endblock %}

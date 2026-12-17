@@ -62,7 +62,7 @@ def profile_view(request):
 def profile_edit_view(request):
     profile = request.user.profile
     if request.method == "POST":
-        form = ProfileForm(request.POST, instance=profile)
+        form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
             form.save()
             messages.success(request, 'Profile updated.')

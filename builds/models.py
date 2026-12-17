@@ -38,6 +38,12 @@ class Build(models.Model):
         auto_now=True,
     )
 
+    photo = models.ImageField(
+        upload_to='builds/',
+        blank=True,
+        null=True,
+    )
+
     def clean(self):
         super().clean()
         if len(self.title.strip()) < 3:

@@ -7,18 +7,37 @@
   <a href="{% url 'common:home' %}">&larr; Back to Home</a>
 </div>
 
-<h1>{{ request.user.username }}</h1>
+<div class="d-flex align-items-center gap-3 mb-3">
+  {% if profile.avatar %}
+    <img src="{{ profile.avatar.url }}"
+         alt="{{ request.user.username }}'s avatar"
+         class="rounded-circle border border-secondary"
+         style="width: 72px; height: 72px; object-fit: cover;">
+  {% else %}
+    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center fw-bold fs-4 text-white"
+         style="width: 72px; height: 72px;">
+      {{ request.user.username|slice:":1"|upper }}
+    </div>
+  {% endif %}
+  <div>
+    <h1 class="mb-0">{{ profile.display_name|default:request.user.username }}</h1>
+    {% if profile.display_name %}
+      <small class="text-muted">@{{ request.user.username }}</small>
+    {% endif %}
+  </div>
+</div>
 
 <p>
   <strong>Email:</strong> {{ request.user.email|default:"Not set" }}<br>
-  <strong>Display / Bio:</strong> {{ profile.bio|default:"No bio yet." }}
+  <strong>Favorite Platform:</strong> {{ profile.favorite_platform|default:"Not set" }}<br>
+  <strong>Bio:</strong> {{ profile.bio|default:"No bio yet." }}
 </p>
 
 <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary">Edit Profile</a>
 
 <hr>
 
-<h2>My Builds ({{ builds.count }})</h2>
+<h2 class="h5">My Builds</h2>
 {% if builds %}
   <ul>
     {% for build in builds %}
@@ -32,7 +51,7 @@
   <p>No builds uploaded yet.</p>
 {% endif %}
 
-<h2>My Benchmarks ({{ benchmarks.count }})</h2>
+<h2 class="h5 mt-4">My Benchmarks</h2>
 {% if benchmarks %}
   <ul>
     {% for bench in benchmarks %}

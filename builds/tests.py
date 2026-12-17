@@ -66,7 +66,7 @@ class BuildsTests(TestCase):
             {
                 "title": "Silent Workstation",
                 "description": "Low-noise productivity build.",
-                "components": [self.cpu.pk],
+                "cpu": self.cpu.pk,
                 "is_public": True,
             },
         )

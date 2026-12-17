@@ -47,10 +47,10 @@ class TuningProfileForm(forms.ModelForm):
             },
         }
         widgets = {
-            "name": forms.TextInput(attrs={"placeholder": "e.g., Daily Undervolt + Curve"}),
+            "name": forms.TextInput(attrs={"placeholder": "Daily Undervolt + Curve"}),
             "cpu_boost_mhz": forms.NumberInput(attrs={"placeholder": "0"}),
-            "gpu_core_mhz": forms.NumberInput(attrs={"placeholder": "e.g., 3050 or 150"}),
-            "gpu_mem_mhz": forms.NumberInput(attrs={"placeholder": "e.g., 2614 or 300"}),
+            "gpu_core_mhz": forms.NumberInput(attrs={"placeholder": " 3050 or 150"}),
+            "gpu_mem_mhz": forms.NumberInput(attrs={"placeholder": "2614 or 300"}),
             "notes": forms.Textarea(
                 attrs={
                     "rows": 4,

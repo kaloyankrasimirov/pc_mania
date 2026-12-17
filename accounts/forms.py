@@ -44,4 +44,10 @@ class RegisterForm(UserCreationForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
-        fields = ('display_name', 'bio', 'favorite_platform')
+        fields = ('display_name', 'bio', 'favorite_platform', 'avatar')
+        widgets = {
+            'display_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'favorite_platform': forms.TextInput(attrs={'class': 'form-control'}),
+            'avatar': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
+        }

@@ -23,6 +23,7 @@ class BenchmarkListView(ListView):
     model = BenchmarkResult
     template_name = "benchmarks/benchmark_list.html"
     context_object_name = "benchmarks"
+    paginate_by = 10
 
     def get_filter_form(self):
         if not hasattr(self, "_filter_form"):

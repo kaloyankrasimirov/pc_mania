@@ -21,6 +21,7 @@ class TuningProfileListView(ListView):
     model = TuningProfile
     template_name = "tuning/tuningprofile_list.html"
     context_object_name = "tuning_profiles"
+    paginate_by = 10
 
     def get_queryset(self):
         queryset = TuningProfile.objects.select_related("build", "author")

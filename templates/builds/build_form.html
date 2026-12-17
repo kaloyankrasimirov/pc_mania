@@ -3,10 +3,11 @@
 {% block content %}
   <h1>{% if object %}Edit Build{% else %}New Build{% endif %}</h1>
 
-  <form method="post" novalidate>
+  <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     {% include "common/form_fields.html" %}
     <button type="submit" class="btn btn-primary">Save</button>
     <a href="{% if object %}{% url 'builds:detail' object.pk %}{% else %}{% url 'builds:list' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+
   </form>
 {% endblock %}

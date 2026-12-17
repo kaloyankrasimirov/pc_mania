@@ -21,6 +21,7 @@ class ComponentListView(ListView):
     model = Components
     context_object_name = "components"
     template_name = "components/component_list.html"
+    paginate_by = 10
 
     def get_filter_form(self):
         if not hasattr(self, "_filter_form"):
