@@ -2,6 +2,11 @@
 
 A Django web application for PC enthusiasts to catalog hardware components, showcase custom PC builds, document overclocking/undervolting tuning profiles, and log benchmark results.
 
+## Live Demo
+
+- **URL:** http://13.61.24.148
+- **Hosting:** AWS EC2 (Ubuntu, Gunicorn, Nginx, PostgreSQL)
+
 ## Features
 
 - **User Accounts & Profiles:** Registration, authentication, and editable user profiles with custom avatars.
