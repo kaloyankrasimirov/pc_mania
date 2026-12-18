@@ -9,18 +9,27 @@ User = get_user_model()
 
 class RegisterForm(UserCreationForm):
     email = forms.EmailField(
-        required=False
+        required=False,
+        widget=forms.EmailInput(attrs={'class': 'form-control'})
     )
 
     display_name = forms.CharField(
         max_length=80,
         required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
     )
 
     favorite_platform = forms.CharField(
         max_length=50,
-        required=False
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ('username', 'password1', 'password2'):
+            if name in self.fields:
+                self.fields[name].widget.attrs['class'] = 'form-control'
 
     class Meta(UserCreationForm.Meta):
         model = User

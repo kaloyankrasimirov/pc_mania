@@ -2,15 +2,13 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
-from django.db.models import Model
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.http import require_POST
-
 from benchmarks.models import BenchmarkResult
 from builds.models import Build
-from .forms import ProfileForm, RegisterForm
+from accounts.forms import ProfileForm, RegisterForm
 
 
 def register_view(request):
@@ -33,6 +31,12 @@ def register_view(request):
 class CustomLoginView(LoginView):
     template_name = 'accounts/login.html'
     redirect_authenticated_user = True
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        for field in form.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+        return form
 
 @method_decorator(require_POST, name="dispatch")
 class CustomLogoutView(LogoutView):

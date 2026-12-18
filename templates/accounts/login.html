@@ -3,23 +3,18 @@
 {% block title %}Log In{% endblock %}
 
 {% block content %}
-<div class="mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Log In</h1>
   <a href="{% url 'common:home' %}" class="text-decoration-none">&larr; Back to Home</a>
 </div>
 
-<div class="card mb-4" style="max-width: 440px;">
-  <div class="card-body">
-    <h1 class="h2 mb-3">Log In</h1>
+<form method="post" novalidate style="max-width: 300px;">
+  {% csrf_token %}
+  {% include "common/form_fields.html" with hide_required=True %}
+  <button type="submit" class="btn btn-primary">Log In</button>
+</form>
 
-    <form method="post" novalidate>
-      {% csrf_token %}
-      {% include "common/form_fields.html" %}
-      <button type="submit" class="btn btn-primary">Log In</button>
-    </form>
-
-    <p class="small text-muted mt-3 mb-0">
-      Need an account? <a href="{% url 'accounts:register' %}" class="text-decoration-none">Register</a>
-    </p>
-  </div>
-</div>
+<p style="margin-top: 1rem; color: var(--muted);">
+  Need an account? <a href="{% url 'accounts:register' %}">Register</a>
+</p>
 {% endblock %}
